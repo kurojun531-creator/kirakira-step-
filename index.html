@@ -160,7 +160,10 @@
       </div>
 
       <div class="space-y-3">
-        <div class="text-sm font-extrabold text-slate-700 px-1">できたものを タップしてね！</div>
+        <div class="flex items-center justify-between px-1">
+          <div class="text-sm font-extrabold text-slate-700">できたものを タップしてね！</div>
+          <button id="btn-add-toddler-task" onclick="openTaskModal(null, true)" class="hidden px-3 py-1.5 rounded-xl bg-sakura-500 text-white font-extrabold text-xs shadow-sm active:scale-95">＋ タスクをついか</button>
+        </div>
         <div id="toddler-task-grid" class="grid grid-cols-2 gap-3"></div>
       </div>
     </main>
@@ -223,17 +226,17 @@
             <button id="btn-open-quiz" onclick="openQuizModal()" class="flex-shrink-0 px-3.5 py-2 rounded-2xl bg-amber-400 hover:bg-amber-500 text-white font-extrabold text-xs shadow-sm active:scale-95 transition">
               ちょうせん！
             </button>
-          </div>
-        </div>
-
-        <!-- きのう / きょう 1タップ切替 ＋ はなまる進捗 -->
-        <div class="flex items-center justify-between px-1">
+        <!-- きのう / きょう 1タップ切替 ＋ はなまる進捗 ＋ タスク追加 -->
+        <div class="flex items-center justify-between gap-2 px-1 flex-wrap">
           <div class="flex bg-white rounded-2xl p-1 border border-slate-200 shadow-sm">
             <button id="btn-day-yesterday" onclick="setSelectedDay('yesterday')" class="px-3 py-1 rounded-xl text-xs font-extrabold text-slate-500">きのう</button>
             <button id="btn-day-today" onclick="setSelectedDay('today')" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-sakura-500 text-white shadow-sm">きょう</button>
           </div>
-          <div id="habit-progress-badge" class="text-xs font-extrabold text-sakura-600 bg-white px-3 py-1.5 rounded-2xl border border-sakura-100 shadow-sm">
-            💮 0 / 0
+          <div class="flex items-center gap-1.5">
+            <button id="btn-add-home-task" onclick="openTaskModal()" class="hidden px-2.5 py-1.5 rounded-2xl bg-sakura-500 text-white font-extrabold text-xs shadow-sm active:scale-95 transition">＋ タスクをついか</button>
+            <div id="habit-progress-badge" class="text-xs font-extrabold text-sakura-600 bg-white px-3 py-1.5 rounded-2xl border border-sakura-100 shadow-sm">
+              💮 0 / 0
+            </div>
           </div>
         </div>
 
@@ -420,6 +423,53 @@
       <div class="grid grid-cols-2 gap-2">
         <button onclick="closeModal('modal-pin')" class="py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">キャンセル</button>
         <button onclick="verifyPin()" class="py-2.5 rounded-xl bg-sakura-500 text-white font-extrabold text-xs">ひらく</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📋 タスク追加・編集モーダル -->
+  <div id="modal-task" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 w-full max-w-sm shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div id="task-modal-title" class="font-extrabold text-base text-sakura-600">📋 タスクをついか</div>
+        <button onclick="closeModal('modal-task')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold text-xs">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">タスクのなまえ</label>
+        <input id="task-edit-title" type="text" placeholder="例：ピアノのれんしゅう、音読、くつをそろえる" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-sakura-200 text-sm font-bold outline-none focus:border-sakura-400">
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="text-[11px] font-bold text-slate-500">アイコン（えもじ）</label>
+          <input id="task-edit-emoji" type="text" value="✨" maxlength="4" class="w-14 px-2 py-1 rounded-lg border border-slate-200 text-center text-base font-bold">
+        </div>
+        <div id="task-emoji-grid" class="grid grid-cols-6 gap-1.5 bg-slate-50 p-2 rounded-2xl border border-slate-100"></div>
+      </div>
+
+      <div id="task-edit-standard-options" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">じかんたい</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="selectTaskSlot('morning')" id="slot-btn-morning" class="py-2 rounded-xl text-xs font-extrabold border-2 border-sakura-400 bg-sakura-50 text-sakura-600">☀️ あさ</button>
+            <button type="button" onclick="selectTaskSlot('afternoon')" id="slot-btn-afternoon" class="py-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-500">🎒 ゆうがた</button>
+            <button type="button" onclick="selectTaskSlot('night')" id="slot-btn-night" class="py-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-500">🌙 よる</button>
+          </div>
+        </div>
+
+        <div id="task-scope-wrapper">
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">くりかえし</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="selectTaskScope('daily')" id="scope-btn-daily" class="py-2 rounded-xl text-xs font-extrabold border-2 border-mint-400 bg-mint-50 text-mint-700">🔁 まいにち（定番）</button>
+            <button type="button" onclick="selectTaskScope('once')" id="scope-btn-once" class="py-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-500">📅 きょうだけ（1日）</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button id="btn-delete-task" onclick="deleteEditingTask()" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 font-extrabold text-xs active:scale-95">🗑️ 削除</button>
+        <button onclick="saveTaskModal()" class="flex-1 py-2.5 rounded-xl bg-sakura-500 text-white font-extrabold text-xs shadow-sm active:scale-95">ほぞんする ✨</button>
       </div>
     </div>
   </div>
@@ -693,6 +743,39 @@
         <button onclick="saveRules()" class="w-full py-2.5 rounded-xl bg-sakura-500 text-white font-extrabold text-xs shadow-sm active:scale-95">ルールを保存する ✨</button>
       </div>
 
+      <!-- 📋 タスク（生活のきほん）の管理 -->
+      <div class="space-y-2 bg-white rounded-2xl p-3.5 border-2 border-sakura-100">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-extrabold text-sakura-600">📋 タスク（生活のきほん）の管理</div>
+          <button onclick="closeModal('modal-settings'); openTaskModal();" class="px-2.5 py-1 rounded-xl bg-sakura-500 text-white text-[11px] font-extrabold active:scale-95">＋ 追加</button>
+        </div>
+        <div id="settings-habits-list" class="space-y-1.5"></div>
+      </div>
+
+      <!-- ⭐ おしごと（お手伝い）の管理 -->
+      <div class="space-y-2 bg-white rounded-2xl p-3.5 border border-amber-200">
+        <div class="text-xs font-extrabold text-amber-700">⭐ おしごと（お手伝い）の管理</div>
+        <div id="settings-jobs-list" class="space-y-1.5"></div>
+        <div class="flex gap-1.5 pt-1">
+          <input id="new-job-emoji" type="text" value="⭐" maxlength="4" class="w-10 px-1 py-1.5 rounded-xl border border-slate-200 text-center text-xs font-bold">
+          <input id="new-job-title" type="text" placeholder="おしごと名" class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold">
+          <input id="new-job-pts" type="number" value="2" min="1" max="20" class="w-12 px-1 py-1.5 rounded-xl border border-slate-200 text-center text-xs font-extrabold">
+          <button onclick="addJobPreset()" class="px-2.5 py-1.5 rounded-xl bg-amber-400 text-white text-xs font-extrabold">追加</button>
+        </div>
+      </div>
+
+      <!-- 🎟️ ごほうびチケットの管理 -->
+      <div class="space-y-2 bg-white rounded-2xl p-3.5 border border-lavender-200">
+        <div class="text-xs font-extrabold text-lavender-500">🎟️ ごほうびチケットの管理</div>
+        <div id="settings-tickets-list" class="space-y-1.5"></div>
+        <div class="flex gap-1.5 pt-1">
+          <input id="new-ticket-emoji" type="text" value="🎟️" maxlength="4" class="w-10 px-1 py-1.5 rounded-xl border border-slate-200 text-center text-xs font-bold">
+          <input id="new-ticket-title" type="text" placeholder="チケット名" class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold">
+          <input id="new-ticket-cost" type="number" value="5" min="1" max="50" class="w-12 px-1 py-1.5 rounded-xl border border-slate-200 text-center text-xs font-extrabold">
+          <button onclick="addTicketPreset()" class="px-2.5 py-1.5 rounded-xl bg-lavender-500 text-white text-xs font-extrabold">追加</button>
+        </div>
+      </div>
+
       <!-- 子ども管理 -->
       <div class="space-y-2">
         <div class="text-xs font-extrabold text-slate-700">👧 お子さま管理</div>
@@ -825,8 +908,8 @@
       { id: 'tk4', emoji: '🌙', title: 'しゅうまつ よふかし15ふん', cost: 5 }
     ];
 
-    function createEmptyChildState(id, name, mode = 'standard', theme = 'sakura', avatar = '👧') {
-      return {
+    const TASK_EMOJIS = ['🦷', '👕', '🎒', '✏️', '📚', '🎹', '🧹', '🍽️', '🛁', '🛌', '👟', '🧸', '💧', '🥗', '🎵', '✨', '🌟', '💪'];
+    let taskModalState = { editId: null, isToddler: false, isOneOff: false, slot: 'morning', scope: 'daily' };
         id, name, mode, theme, avatar,
         mission: 'まいにち げんきに あいさつする！',
         wallet: { spend: 0, save: 0, give: 0 },
@@ -1156,6 +1239,7 @@
     function renderToddlerView(child) {
       const count = child.toddlerStickers || 0;
       document.getElementById('toddler-sticker-count').textContent = `${count} / 10 まい`;
+      document.getElementById('btn-add-toddler-task').classList.toggle('hidden', !state.parentMode);
       document.getElementById('toddler-sticker-grid').innerHTML = Array.from({ length: 10 }, (_, i) => `
         <div class="aspect-square rounded-2xl border-2 ${i < count ? 'border-amber-300 bg-lemon-100' : 'border-dashed border-slate-200 bg-slate-50'} flex items-center justify-center text-2xl">
           ${i < count ? '🌟' : ''}
@@ -1163,10 +1247,13 @@
       `).join('');
 
       document.getElementById('toddler-task-grid').innerHTML = (state.familyData.toddlerTasks || DEFAULT_TODDLER_TASKS).map(t => `
-        <button onclick="tapToddlerTask('${t.title}')" class="bg-white rounded-3xl p-5 shadow-sm border-2 border-sakura-100 active:scale-95 transition flex flex-col items-center gap-2">
-          <span class="text-5xl">${t.emoji}</span>
-          <span class="text-base font-extrabold text-slate-700">${escapeHtml(t.title)}</span>
-        </button>
+        <div class="relative">
+          <button onclick="tapToddlerTask('${escapeHtml(t.title)}')" class="w-full bg-white rounded-3xl p-5 shadow-sm border-2 border-sakura-100 active:scale-95 transition flex flex-col items-center gap-2">
+            <span class="text-5xl">${t.emoji}</span>
+            <span class="text-base font-extrabold text-slate-700">${escapeHtml(t.title)}</span>
+          </button>
+          ${state.parentMode ? `<button onclick="openTaskModal('${t.id}', true)" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-slate-100 text-slate-500 text-xs flex items-center justify-center shadow-sm">✏️</button>` : ''}
+        </div>
       `).join('');
     }
 
@@ -1219,9 +1306,12 @@
       // きのう/きょう切替
       document.getElementById('btn-day-yesterday').className = state.selectedDay === 'yesterday' ? 'px-3 py-1 rounded-xl text-xs font-extrabold bg-sakura-500 text-white shadow-sm' : 'px-3 py-1 rounded-xl text-xs font-extrabold text-slate-500';
       document.getElementById('btn-day-today').className = state.selectedDay === 'today' ? 'px-3 py-1 rounded-xl text-xs font-extrabold bg-sakura-500 text-white shadow-sm' : 'px-3 py-1 rounded-xl text-xs font-extrabold text-slate-500';
+      document.getElementById('btn-add-home-task').classList.toggle('hidden', !state.parentMode);
 
-      // 時間帯別「生活のきほん」
-      const habits = state.familyData.habits || DEFAULT_HABITS;
+      // 時間帯別「生活のきほん」（定番＋その日限定タスク）
+      const dailyHabits = state.familyData.habits || DEFAULT_HABITS;
+      const oneOffHabits = (mTarget.oneOffTasks && mTarget.oneOffTasks[targetKey]) ? mTarget.oneOffTasks[targetKey] : [];
+      const habits = [...dailyHabits, ...oneOffHabits];
       const doneList = (mTarget.habitCompletions || {})[targetKey] || [];
       const cheersMap = (mTarget.cheers || {})[targetKey] || {};
       const allDone = habits.length > 0 && doneList.length >= habits.length;
@@ -1242,18 +1332,26 @@
               const cheer = cheersMap[h.id] || '';
               return `
                 <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border-2 transition ${done ? 'bg-mint-50/70 border-mint-200' : 'bg-slate-50/60 border-transparent'}">
-                  <button onclick="toggleHabit('${h.id}')" class="flex-1 flex items-center gap-3 text-left active:scale-[0.98] transition">
-                    <div class="w-8 h-8 rounded-xl flex items-center justify-center text-lg ${done ? 'bg-mint-500 text-white' : 'bg-white border border-slate-200'}">
+                  <button onclick="toggleHabit('${h.id}')" class="flex-1 flex items-center gap-3 text-left active:scale-[0.98] transition min-w-0">
+                    <div class="w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center text-lg ${done ? 'bg-mint-500 text-white' : 'bg-white border border-slate-200'}">
                       ${done ? '✓' : h.emoji}
                     </div>
-                    <div>
-                      <div class="text-sm font-extrabold ${done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(h.title)}</div>
+                    <div class="min-w-0">
+                      <div class="text-sm font-extrabold ${done ? 'line-through text-slate-400' : 'text-slate-800'} flex items-center gap-1.5 flex-wrap">
+                        <span>${escapeHtml(h.title)}</span>
+                        ${h.isOneOff ? `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-extrabold">きょうだけ</span>` : ''}
+                      </div>
                       ${cheer ? `<div class="text-[10px] font-extrabold text-sakura-600 mt-0.5">${escapeHtml(cheer)}</div>` : ''}
                     </div>
                   </button>
-                  ${state.parentMode && done ? `
-                    <button onclick="sendCheer('${h.id}')" class="px-2.5 py-1.5 rounded-xl bg-sakura-100 text-sakura-600 font-extrabold text-[10px] active:scale-95">👏 応援</button>
-                  ` : ''}
+                  <div class="flex items-center gap-1 flex-shrink-0">
+                    ${state.parentMode && done ? `
+                      <button onclick="sendCheer('${h.id}')" class="px-2 py-1.5 rounded-xl bg-sakura-100 text-sakura-600 font-extrabold text-[10px] active:scale-95">👏 応援</button>
+                    ` : ''}
+                    ${state.parentMode ? `
+                      <button onclick="openTaskModal('${h.id}', false, ${Boolean(h.isOneOff)})" class="w-7 h-7 rounded-xl bg-slate-100 text-slate-500 text-xs flex items-center justify-center active:scale-95">✏️</button>
+                    ` : ''}
+                  </div>
                 </div>
               `;
             }).join('')}
@@ -1331,7 +1429,8 @@
       `).join('') : `<div class="text-xs font-bold text-slate-400 text-center py-2">まだ チケットはないよ</div>`;
 
       // 交換ショップ
-      document.getElementById('ticket-shop-list').innerHTML = DEFAULT_TICKETS.map(tk => `
+      const tickets = state.familyData.tickets || DEFAULT_TICKETS;
+      document.getElementById('ticket-shop-list').innerHTML = tickets.map(tk => `
         <button onclick="buyTicket('${tk.id}')" class="p-3 rounded-2xl border-2 border-lemon-200 bg-lemon-50/40 hover:bg-lemon-50 text-left active:scale-95 transition space-y-1">
           <div class="text-2xl">${tk.emoji}</div>
           <div class="text-xs font-extrabold text-slate-800 leading-snug">${escapeHtml(tk.title)}</div>
@@ -1636,7 +1735,9 @@
 
     // チケット交換＆使用
     window.buyTicket = (tkId) => {
-      const tk = DEFAULT_TICKETS.find(t => t.id === tkId);
+      const tickets = state.familyData.tickets || DEFAULT_TICKETS;
+      const tk = tickets.find(t => t.id === tkId);
+      if (!tk) return;
       const child = getChild();
       const currKey = formatMonthKey(new Date());
       const sum = calcMonthSummary(child, currKey);
@@ -1701,7 +1802,8 @@
     window.setActiveParentRole = (role) => { state.activeParentRole = role; renderAll(); };
 
     window.openQuickSheet = () => {
-      document.getElementById('job-presets-grid').innerHTML = DEFAULT_JOB_PRESETS.map((p, i) => `
+      const jobPresets = state.familyData.jobPresets || DEFAULT_JOB_PRESETS;
+      document.getElementById('job-presets-grid').innerHTML = jobPresets.map((p, i) => `
         <button onclick="addPresetJob(${i})" class="p-2.5 rounded-2xl border border-amber-200 bg-lemon-50/50 hover:bg-lemon-50 text-left active:scale-95 transition">
           <div class="text-lg">${p.emoji} <span class="text-xs font-extrabold text-amber-600">+${p.points}★</span></div>
           <div class="text-[11px] font-extrabold text-slate-700 mt-0.5">${escapeHtml(p.title)}</div>
@@ -1722,8 +1824,9 @@
     };
 
     window.addPresetJob = (idx) => {
-      const p = DEFAULT_JOB_PRESETS[idx];
-      addJobRecord(p.title, p.emoji, p.points);
+      const jobPresets = state.familyData.jobPresets || DEFAULT_JOB_PRESETS;
+      const p = jobPresets[idx];
+      if (p) addJobRecord(p.title, p.emoji, p.points);
     };
     window.submitCustomJob = () => {
       const title = document.getElementById('custom-job-title').value.trim();
@@ -1924,7 +2027,203 @@
           <span>${c.avatar} ${escapeHtml(c.name)} (${c.mode === 'toddler' ? 'ちびっこ' : '小学生'})</span>
         </div>
       `).join('');
+
+      renderSettingsEditors();
       openModal('modal-settings');
+    };
+
+    // ==========================================
+    // 📋 タスク・おしごと・チケット管理ロジック
+    // ==========================================
+    function renderSettingsEditors() {
+      // タスク一覧
+      const habits = state.familyData.habits || DEFAULT_HABITS;
+      const slotBadge = { morning: '☀️あさ', afternoon: '🎒ゆうがた', night: '🌙よる' };
+      document.getElementById('settings-habits-list').innerHTML = habits.map((h, i) => `
+        <div class="flex items-center justify-between gap-1.5 bg-slate-50 px-2.5 py-2 rounded-xl text-xs font-bold">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-[10px] px-1.5 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-500 flex-shrink-0">${slotBadge[h.time] || '☀️'}</span>
+            <span>${h.emoji}</span>
+            <span class="truncate text-slate-700">${escapeHtml(h.title)}</span>
+          </div>
+          <div class="flex items-center gap-1 flex-shrink-0">
+            <button onclick="moveHabit(${i}, -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-[10px]">↑</button>
+            <button onclick="moveHabit(${i}, 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-[10px]">↓</button>
+            <button onclick="closeModal('modal-settings'); openTaskModal('${h.id}', false, false);" class="w-6 h-6 rounded-lg bg-sakura-50 text-sakura-600 text-[10px]">✏️</button>
+          </div>
+        </div>
+      `).join('');
+
+      // おしごと一覧
+      const jobs = state.familyData.jobPresets || DEFAULT_JOB_PRESETS;
+      document.getElementById('settings-jobs-list').innerHTML = jobs.map((j, i) => `
+        <div class="flex items-center justify-between gap-2 bg-lemon-50/50 px-2.5 py-1.5 rounded-xl text-xs font-bold">
+          <span class="truncate">${j.emoji} ${escapeHtml(j.title)} <span class="text-amber-600">+${j.points}★</span></span>
+          <button onclick="deleteJobPreset(${i})" class="text-rose-500 text-xs px-1.5">🗑️</button>
+        </div>
+      `).join('');
+
+      // チケット一覧
+      const tickets = state.familyData.tickets || DEFAULT_TICKETS;
+      document.getElementById('settings-tickets-list').innerHTML = tickets.map((t, i) => `
+        <div class="flex items-center justify-between gap-2 bg-lavender-50/60 px-2.5 py-1.5 rounded-xl text-xs font-bold">
+          <span class="truncate">${t.emoji} ${escapeHtml(t.title)} <span class="text-lavender-500">${t.cost}★</span></span>
+          <button onclick="deleteTicketPreset(${i})" class="text-rose-500 text-xs px-1.5">🗑️</button>
+        </div>
+      `).join('');
+    }
+
+    window.moveHabit = (idx, dir) => {
+      if (!state.familyData.habits) state.familyData.habits = [...DEFAULT_HABITS];
+      const arr = state.familyData.habits;
+      const target = idx + dir;
+      if (target < 0 || target >= arr.length) return;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      saveFamilyData(); renderAll(); renderSettingsEditors();
+    };
+
+    window.addJobPreset = () => {
+      const emoji = document.getElementById('new-job-emoji').value.trim() || '⭐';
+      const title = document.getElementById('new-job-title').value.trim();
+      const points = Number(document.getElementById('new-job-pts').value) || 1;
+      if (!title) return showToast('おしごと名を入力してください', 'error');
+      if (!state.familyData.jobPresets) state.familyData.jobPresets = [...DEFAULT_JOB_PRESETS];
+      state.familyData.jobPresets.push({ emoji, title, points });
+      document.getElementById('new-job-title').value = '';
+      saveFamilyData(); renderSettingsEditors();
+      showToast('⭐ おしごとを追加しました！');
+    };
+
+    window.deleteJobPreset = (idx) => {
+      if (!state.familyData.jobPresets) state.familyData.jobPresets = [...DEFAULT_JOB_PRESETS];
+      state.familyData.jobPresets.splice(idx, 1);
+      saveFamilyData(); renderSettingsEditors();
+    };
+
+    window.addTicketPreset = () => {
+      const emoji = document.getElementById('new-ticket-emoji').value.trim() || '🎟️';
+      const title = document.getElementById('new-ticket-title').value.trim();
+      const cost = Number(document.getElementById('new-ticket-cost').value) || 5;
+      if (!title) return showToast('チケット名を入力してください', 'error');
+      if (!state.familyData.tickets) state.familyData.tickets = [...DEFAULT_TICKETS];
+      state.familyData.tickets.push({ id: 'tk_' + Date.now(), emoji, title, cost });
+      document.getElementById('new-ticket-title').value = '';
+      saveFamilyData(); renderAll(); renderSettingsEditors();
+      showToast('🎟️ チケットを追加しました！');
+    };
+
+    window.deleteTicketPreset = (idx) => {
+      if (!state.familyData.tickets) state.familyData.tickets = [...DEFAULT_TICKETS];
+      state.familyData.tickets.splice(idx, 1);
+      saveFamilyData(); renderAll(); renderSettingsEditors();
+    };
+
+    window.openTaskModal = (editId = null, isToddler = false, isOneOff = false) => {
+      taskModalState = { editId, isToddler, isOneOff, slot: 'morning', scope: isOneOff ? 'once' : 'daily' };
+      document.getElementById('task-emoji-grid').innerHTML = TASK_EMOJIS.map(em => `
+        <button type="button" onclick="document.getElementById('task-edit-emoji').value='${em}'" class="h-9 rounded-xl bg-white hover:bg-sakura-50 border border-slate-200 text-lg flex items-center justify-center active:scale-90">${em}</button>
+      `).join('');
+
+      document.getElementById('task-edit-standard-options').classList.toggle('hidden', isToddler);
+      document.getElementById('task-scope-wrapper').classList.toggle('hidden', Boolean(editId));
+      document.getElementById('btn-delete-task').classList.toggle('hidden', !editId);
+      document.getElementById('task-modal-title').textContent = editId ? '✏️ タスクをへんしゅう' : '📋 タスクをついか';
+
+      let existing = null;
+      if (editId) {
+        if (isToddler) {
+          existing = (state.familyData.toddlerTasks || DEFAULT_TODDLER_TASKS).find(t => t.id === editId);
+        } else if (isOneOff) {
+          const dk = getTargetDateKey();
+          const m = getMonthData(getChild(), dk.slice(0, 7));
+          existing = ((m.oneOffTasks && m.oneOffTasks[dk]) || []).find(t => t.id === editId);
+        } else {
+          existing = (state.familyData.habits || DEFAULT_HABITS).find(t => t.id === editId);
+        }
+      }
+
+      document.getElementById('task-edit-title').value = existing ? existing.title : '';
+      document.getElementById('task-edit-emoji').value = existing ? existing.emoji : '✨';
+      selectTaskSlot(existing && existing.time ? existing.time : (new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'night'));
+      selectTaskScope(isOneOff ? 'once' : 'daily');
+      openModal('modal-task');
+    };
+
+    window.selectTaskSlot = (slot) => {
+      taskModalState.slot = slot;
+      ['morning', 'afternoon', 'night'].forEach(s => {
+        document.getElementById(`slot-btn-${s}`).className = s === slot
+          ? 'py-2 rounded-xl text-xs font-extrabold border-2 border-sakura-400 bg-sakura-50 text-sakura-600'
+          : 'py-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-500';
+      });
+    };
+
+    window.selectTaskScope = (scope) => {
+      taskModalState.scope = scope;
+      ['daily', 'once'].forEach(s => {
+        document.getElementById(`scope-btn-${s}`).className = s === scope
+          ? 'py-2 rounded-xl text-xs font-extrabold border-2 border-mint-400 bg-mint-50 text-mint-700'
+          : 'py-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-500';
+      });
+    };
+
+    window.saveTaskModal = () => {
+      const title = document.getElementById('task-edit-title').value.trim();
+      const emoji = document.getElementById('task-edit-emoji').value.trim() || '✨';
+      if (!title) return showToast('タスクのなまえを入力してください', 'error');
+
+      const { editId, isToddler, isOneOff, slot, scope } = taskModalState;
+      if (isToddler) {
+        if (!state.familyData.toddlerTasks) state.familyData.toddlerTasks = [...DEFAULT_TODDLER_TASKS];
+        if (editId) {
+          const t = state.familyData.toddlerTasks.find(x => x.id === editId);
+          if (t) { t.title = title; t.emoji = emoji; }
+        } else {
+          state.familyData.toddlerTasks.push({ id: 't_' + Date.now(), emoji, title });
+        }
+      } else if (editId && isOneOff || (!editId && scope === 'once')) {
+        const dk = getTargetDateKey();
+        const m = getMonthData(getChild(), dk.slice(0, 7));
+        if (!m.oneOffTasks) m.oneOffTasks = {};
+        if (!m.oneOffTasks[dk]) m.oneOffTasks[dk] = [];
+        if (editId) {
+          const t = m.oneOffTasks[dk].find(x => x.id === editId);
+          if (t) { t.title = title; t.emoji = emoji; t.time = slot; }
+        } else {
+          m.oneOffTasks[dk].push({ id: 'o_' + Date.now(), time: slot, emoji, title, isOneOff: true });
+        }
+      } else {
+        if (!state.familyData.habits) state.familyData.habits = [...DEFAULT_HABITS];
+        if (editId) {
+          const t = state.familyData.habits.find(x => x.id === editId);
+          if (t) { t.title = title; t.emoji = emoji; t.time = slot; }
+        } else {
+          state.familyData.habits.push({ id: 'h_' + Date.now(), time: slot, emoji, title });
+        }
+      }
+
+      closeModal('modal-task');
+      saveFamilyData(); renderAll();
+      showToast(editId ? '✏️ タスクをこうしんしました！' : '✨ タスクをついかしました！');
+    };
+
+    window.deleteEditingTask = () => {
+      const { editId, isToddler, isOneOff } = taskModalState;
+      if (!editId) return;
+      if (isToddler) {
+        state.familyData.toddlerTasks = (state.familyData.toddlerTasks || DEFAULT_TODDLER_TASKS).filter(x => x.id !== editId);
+      } else if (isOneOff) {
+        const dk = getTargetDateKey();
+        const m = getMonthData(getChild(), dk.slice(0, 7));
+        if (m.oneOffTasks && m.oneOffTasks[dk]) {
+          m.oneOffTasks[dk] = m.oneOffTasks[dk].filter(x => x.id !== editId);
+        }
+      } else {
+        state.familyData.habits = (state.familyData.habits || DEFAULT_HABITS).filter(x => x.id !== editId);
+      }
+      closeModal('modal-task');
+      saveFamilyData(); renderAll();
+      showToast('🗑️ タスクを削除しました', 'info');
     };
 
     window.copyFamilyCode = () => {
